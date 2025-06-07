@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stick RPG Adventure</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="game-container">
+        <div id="game-world"></div>
+        <div id="ui-overlay">
+            <div id="player-stats">
+                <div id="health-bar">
+                    <div id="health-fill"></div>
+                    <span>Health</span>
+                </div>
+                <div id="exp-bar">
+                    <div id="exp-fill"></div>
+                    <span>XP</span>
+                </div>
+                <div id="level">Level: 1</div>
+            </div>
+            <div id="inventory-button">Inventory</div>
+            <div id="quest-log-button">Quests</div>
+            <div id="sound-button">Sound: On</div>
+        </div>
+        <div id="controls-info">
+            <p>WASD or Arrows: Move | E: Interact | M: Toggle Sound</p>
+        </div>
+        <div id="inventory-panel" class="panel hidden">
+            <h2>Inventory</h2>
+            <div id="inventory-items"></div>
+            <button id="close-inventory">Close</button>
+        </div>
+        <div id="quest-panel" class="panel hidden">
+            <h2>Quest Log</h2>
+            <div id="quest-list"></div>
+            <button id="close-quests">Close</button>
+        </div>
+        <div id="dialog-box" class="hidden">
+            <div id="dialog-text"></div>
+            <button id="dialog-next">Next</button>
+        </div>
+    </div>
+    <script type="module" src="game.js"></script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4c6229722a6346bc8eb5cb0e5eae5d41","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+</body>
+</html>

@@ -35,7 +35,10 @@ const gameState = {
     keysPressed: {},
     showInventory: false,
     showQuestLog: false,
-    soundEnabled: true
+    soundEnabled: true,
+    tileSize: 64,
+    worldWidth: 800,
+    worldHeight: 600
 };
 
 // Sound effects
@@ -63,6 +66,9 @@ const questList = document.getElementById('quest-list');
 
 // Initialize Game
 function initGame() {
+    // Render tilemap background
+    renderTilemap();
+    
     // Create player
     createPlayer();
     
@@ -83,6 +89,42 @@ function initGame() {
     
     // Play background music
     playBackgroundMusic();
+}
+
+// Render tilemap background
+function renderTilemap() {
+    const canvas = document.createElement('canvas');
+    canvas.width = gameState.worldWidth;
+    canvas.height = gameState.worldHeight;
+    canvas.style.position = 'absolute';
+    canvas.style.top = '0';
+    canvas.style.left = '0';
+    canvas.style.zIndex = '1';
+    
+    const ctx = canvas.getContext('2d');
+    
+    // Load tileset image
+    const tileset = new Image();
+    tileset.onload = () => {
+        // Create a simple grass/dirt pattern
+        const tilesX = Math.ceil(gameState.worldWidth / gameState.tileSize);
+        const tilesY = Math.ceil(gameState.worldHeight / gameState.tileSize);
+        
+        for (let y = 0; y < tilesY; y++) {
+            for (let x = 0; x < tilesX; x++) {
+                // Use grass tile (assuming it's at 0,0 in tileset)
+                ctx.drawImage(
+                    tileset,
+                    0, 0, gameState.tileSize, gameState.tileSize, // Source
+                    x * gameState.tileSize, y * gameState.tileSize, 
+                    gameState.tileSize, gameState.tileSize // Destination
+                );
+            }
+        }
+    };
+    tileset.src = 'tileset.png';
+    
+    gameWorld.appendChild(canvas);
 }
 
 // Create player character

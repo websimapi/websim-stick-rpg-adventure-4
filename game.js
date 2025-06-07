@@ -132,14 +132,8 @@ function createPlayer() {
     const playerElement = document.createElement('div');
     playerElement.id = 'player';
     playerElement.className = 'character';
-    playerElement.style.width = '40px';
-    playerElement.style.height = '60px';
-    playerElement.style.backgroundImage = 'url("player.png")';
-    playerElement.style.backgroundSize = 'contain';
-    playerElement.style.backgroundRepeat = 'no-repeat';
     playerElement.style.left = `${gameState.player.x}px`;
     playerElement.style.top = `${gameState.player.y}px`;
-    playerElement.style.zIndex = '5';
     gameWorld.appendChild(playerElement);
 }
 

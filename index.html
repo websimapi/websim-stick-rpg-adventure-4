@@ -9,24 +9,30 @@
 <body>
     <div id="game-container">
         <div id="game-world"></div>
-        <div id="ui-overlay">
+        <div id="top-bar">
             <div id="player-stats">
-                <div id="health-bar">
-                    <div id="health-fill"></div>
-                    <span>Health</span>
+                <div id="health-container">
+                    <div id="health-bar">
+                        <div id="health-fill"></div>
+                    </div>
+                    <span>HP</span>
                 </div>
-                <div id="exp-bar">
-                    <div id="exp-fill"></div>
+                <div id="exp-container">
+                    <div id="exp-bar">
+                        <div id="exp-fill"></div>
+                    </div>
                     <span>XP</span>
                 </div>
-                <div id="level">Level: 1</div>
+                <div id="level">Lvl 1</div>
             </div>
-            <div id="inventory-button">Inventory</div>
-            <div id="quest-log-button">Quests</div>
-            <div id="sound-button">Sound: On</div>
+            <div id="controls">
+                <div id="inventory-button">Inventory</div>
+                <div id="quest-log-button">Quests</div>
+                <div id="sound-button">Sound: On</div>
+            </div>
         </div>
-        <div id="controls-info">
-            <p>WASD or Arrows: Move | E: Interact | M: Toggle Sound</p>
+        <div id="controls-info" class="compact-info">
+            <p>WASD/Arrows: Move | E: Interact | M: Sound</p>
         </div>
         <div id="inventory-panel" class="panel hidden">
             <h2>Inventory</h2>

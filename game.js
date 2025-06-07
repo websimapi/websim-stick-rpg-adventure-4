@@ -24,9 +24,9 @@ const gameState = {
             id: 'quest1',
             title: 'Potion Collection',
             description: 'Collect 3 health potions for the Village Elder.',
-            requiredItems: {potion: 3},
+            requiredItems: { potion: 3 },
             completed: false,
-            reward: {experience: 50}
+            reward: { experience: 50 }
         }
     ],
     activeQuest: null,
@@ -68,25 +68,25 @@ const questList = document.getElementById('quest-list');
 function initGame() {
     // Render tilemap background
     renderTilemap();
-    
+
     // Create player
     createPlayer();
-    
+
     // Create NPCs
     gameState.npcs.forEach(createNPC);
-    
+
     // Create items
     gameState.items.forEach(createItem);
-    
+
     // Set up event listeners
     setupEventListeners();
-    
+
     // Start game loop
     gameLoop();
-    
+
     // Update UI
     updateUI();
-    
+
     // Play background music
     playBackgroundMusic();
 }
@@ -100,30 +100,30 @@ function renderTilemap() {
     canvas.style.top = '0';
     canvas.style.left = '0';
     canvas.style.zIndex = '1';
-    
+
     const ctx = canvas.getContext('2d');
-    
+
     // Load tileset image
     const tileset = new Image();
     tileset.onload = () => {
         // Create a simple grass/dirt pattern
         const tilesX = Math.ceil(gameState.worldWidth / gameState.tileSize);
         const tilesY = Math.ceil(gameState.worldHeight / gameState.tileSize);
-        
+
         for (let y = 0; y < tilesY; y++) {
             for (let x = 0; x < tilesX; x++) {
                 // Use grass tile (assuming it's at 0,0 in tileset)
                 ctx.drawImage(
                     tileset,
                     0, 0, gameState.tileSize, gameState.tileSize, // Source
-                    x * gameState.tileSize, y * gameState.tileSize, 
+                    x * gameState.tileSize, y * gameState.tileSize,
                     gameState.tileSize, gameState.tileSize // Destination
                 );
             }
         }
     };
     tileset.src = 'tileset.png';
-    
+
     gameWorld.appendChild(canvas);
 }
 
@@ -182,22 +182,22 @@ function setupEventListeners() {
     // Keyboard controls
     window.addEventListener('keydown', (e) => {
         gameState.keysPressed[e.key] = true;
-        
+
         // Dialog navigation
         if (e.key === 'Enter' && gameState.activeDialog) {
             nextDialogLine();
         }
-        
+
         // Mute/unmute with 'M' key
         if (e.key === 'm' || e.key === 'M') {
             toggleSound();
         }
     });
-    
+
     window.addEventListener('keyup', (e) => {
         gameState.keysPressed[e.key] = false;
     });
-    
+
     // NPC interaction
     document.querySelectorAll('.npc').forEach(npc => {
         npc.addEventListener('click', () => {
@@ -206,7 +206,7 @@ function setupEventListeners() {
             startDialog(npcData);
         });
     });
-    
+
     // Item pickup
     document.querySelectorAll('.item').forEach(item => {
         item.addEventListener('click', () => {
@@ -214,17 +214,31 @@ function setupEventListeners() {
             pickupItem(itemId);
         });
     });
-    
+
     // UI buttons
+    document.getElementById('inventory-button').addEventListener('click', () => {
+        document.getElementById('inventory-panel').classList.toggle('hidden');
+        document.getElementById('quest-panel').classList.add('hidden');
+    });
+
+    document.getElementById('close-inventory').addEventListener('click', () => {
+        document.getElementById('inventory-panel').classList.add('hidden');
+    });
+
+    document.getElementById('quest-log-button').addEventListener('click', () => {
+        document.getElementById('quest-panel').classList.toggle('hidden');
+        document.getElementById('inventory-panel').classList.add('hidden');
+    });
+
+    document.getElementById('close-quests').addEventListener('click', () => {
+        document.getElementById('quest-panel').classList.add('hidden');
+    });
+
+    document.getElementById('sound-button').addEventListener('click', () => {
+        toggleSound();
+    });
+
     dialogNext.addEventListener('click', nextDialogLine);
-    
-    document.getElementById('inventory-button').addEventListener('click', toggleInventory);
-    document.getElementById('close-inventory').addEventListener('click', toggleInventory);
-    
-    document.getElementById('quest-log-button').addEventListener('click', toggleQuestLog);
-    document.getElementById('close-quests').addEventListener('click', toggleQuestLog);
-    
-    document.getElementById('sound-button').addEventListener('click', toggleSound);
 }
 
 // Game loop
@@ -237,9 +251,9 @@ function gameLoop() {
 // Update player position based on key presses
 function updatePlayerPosition() {
     const player = document.getElementById('player');
-    
+
     if (gameState.activeDialog) return; // Don't move during dialog
-    
+
     if (gameState.keysPressed['ArrowUp'] || gameState.keysPressed['w']) {
         gameState.player.y -= gameState.player.speed;
     }
@@ -252,11 +266,11 @@ function updatePlayerPosition() {
     if (gameState.keysPressed['ArrowRight'] || gameState.keysPressed['d']) {
         gameState.player.x += gameState.player.speed;
     }
-    
+
     // Keep player within bounds
     gameState.player.x = Math.max(20, Math.min(gameState.player.x, 760));
     gameState.player.y = Math.max(30, Math.min(gameState.player.y, 540));
-    
+
     // Update player position
     player.style.left = `${gameState.player.x}px`;
     player.style.top = `${gameState.player.y}px`;
@@ -270,7 +284,7 @@ function checkCollisions() {
         width: 40,
         height: 60
     };
-    
+
     // Check for item pickup (proximity-based pickup)
     gameState.items.forEach(item => {
         const itemRect = {
@@ -279,8 +293,8 @@ function checkCollisions() {
             width: 30,
             height: 30
         };
-        
-        if (isColliding(playerRect, itemRect) && 
+
+        if (isColliding(playerRect, itemRect) &&
             (gameState.keysPressed['e'] || gameState.keysPressed['E'])) {
             pickupItem(item.id);
         }
@@ -290,9 +304,9 @@ function checkCollisions() {
 // Helper function to check collision between two rects
 function isColliding(rect1, rect2) {
     return rect1.x < rect2.x + rect2.width &&
-           rect1.x + rect1.width > rect2.x &&
-           rect1.y < rect2.y + rect2.height &&
-           rect1.y + rect1.height > rect2.y;
+        rect1.x + rect1.width > rect2.x &&
+        rect1.y < rect2.y + rect2.height &&
+        rect1.y + rect1.height > rect2.y;
 }
 
 // Start dialog with an NPC
@@ -312,7 +326,7 @@ function showDialog(message) {
 function nextDialogLine() {
     const npc = gameState.activeDialog;
     gameState.currentDialogIndex++;
-    
+
     if (gameState.currentDialogIndex < npc.dialog.length) {
         showDialog(npc.dialog[gameState.currentDialogIndex]);
     } else {
@@ -320,7 +334,7 @@ function nextDialogLine() {
         dialogBox.classList.add('hidden');
         gameState.activeDialog = null;
         gameState.currentDialogIndex = 0;
-        
+
         // Check if this NPC gives a quest
         if (npc.id === 'npc1' && !gameState.quests[0].completed) {
             gameState.activeQuest = gameState.quests[0];
@@ -333,9 +347,9 @@ function nextDialogLine() {
 function pickupItem(itemId) {
     const itemIndex = gameState.items.findIndex(item => item.id === itemId);
     if (itemIndex === -1) return;
-    
+
     const item = gameState.items[itemIndex];
-    
+
     // Play pickup sound
     if (gameState.soundEnabled) {
         sounds.pickup.currentTime = 0;
@@ -343,17 +357,17 @@ function pickupItem(itemId) {
             console.log('Audio playback prevented by browser:', error);
         });
     }
-    
+
     // Add to inventory
     gameState.player.inventory.push(item);
-    
+
     // Remove from world
     gameState.items.splice(itemIndex, 1);
     const itemElement = document.getElementById(itemId);
     if (itemElement) {
         itemElement.remove();
     }
-    
+
     // Update UI
     updateInventory();
     checkQuestProgress();
@@ -362,15 +376,15 @@ function pickupItem(itemId) {
 // Update inventory display
 function updateInventory() {
     inventoryItems.innerHTML = '';
-    
+
     if (gameState.player.inventory.length === 0) {
         inventoryItems.innerHTML = '<p>Your inventory is empty.</p>';
         return;
     }
-    
+
     // Group items by type and count
     const itemCounts = {};
-    
+
     gameState.player.inventory.forEach(item => {
         if (!itemCounts[item.type]) {
             itemCounts[item.type] = {
@@ -382,7 +396,7 @@ function updateInventory() {
         }
         itemCounts[item.type].count++;
     });
-    
+
     // Create inventory items
     for (const [type, itemInfo] of Object.entries(itemCounts)) {
         const itemElement = document.createElement('div');
@@ -397,7 +411,7 @@ function updateInventory() {
         `;
         inventoryItems.appendChild(itemElement);
     }
-    
+
     // Add event listeners to use buttons
     document.querySelectorAll('.use-item').forEach(button => {
         button.addEventListener('click', () => {
@@ -410,17 +424,17 @@ function updateInventory() {
 function useItem(itemType) {
     const itemIndex = gameState.player.inventory.findIndex(item => item.type === itemType);
     if (itemIndex === -1) return;
-    
+
     const item = gameState.player.inventory[itemIndex];
-    
+
     // Apply item effect
     if (item.effect === 'health') {
         gameState.player.health = Math.min(gameState.player.health + item.value, gameState.player.maxHealth);
     }
-    
+
     // Remove from inventory
     gameState.player.inventory.splice(itemIndex, 1);
-    
+
     // Update UI
     updateInventory();
     updateUI();
@@ -429,12 +443,12 @@ function useItem(itemType) {
 // Check quest progress
 function checkQuestProgress() {
     if (!gameState.activeQuest) return;
-    
+
     const quest = gameState.activeQuest;
-    
+
     // Count required items in inventory
     const potionCount = gameState.player.inventory.filter(item => item.type === 'potion').length;
-    
+
     if (potionCount >= quest.requiredItems.potion) {
         completeQuest(quest.id);
     }
@@ -444,11 +458,11 @@ function checkQuestProgress() {
 function completeQuest(questId) {
     const quest = gameState.quests.find(q => q.id === questId);
     if (!quest || quest.completed) return;
-    
+
     // Mark as completed
     quest.completed = true;
     gameState.activeQuest = null;
-    
+
     // Remove required items
     for (let i = 0; i < quest.requiredItems.potion; i++) {
         const potionIndex = gameState.player.inventory.findIndex(item => item.type === 'potion');
@@ -456,17 +470,17 @@ function completeQuest(questId) {
             gameState.player.inventory.splice(potionIndex, 1);
         }
     }
-    
+
     // Apply rewards
     if (quest.reward.experience) {
         addExperience(quest.reward.experience);
     }
-    
+
     // Update UI
     updateInventory();
     updateQuestLog();
     updateUI();
-    
+
     // Show completion message
     showDialog(`Quest completed: ${quest.title}! You earned ${quest.reward.experience} XP.`);
     setTimeout(() => {
@@ -477,7 +491,7 @@ function completeQuest(questId) {
 // Add experience to player
 function addExperience(amount) {
     gameState.player.experience += amount;
-    
+
     // Level up if enough XP
     if (gameState.player.experience >= gameState.player.experienceToNextLevel) {
         gameState.player.level++;
@@ -485,7 +499,7 @@ function addExperience(amount) {
         gameState.player.experienceToNextLevel = Math.floor(gameState.player.experienceToNextLevel * 1.5);
         gameState.player.maxHealth += 20;
         gameState.player.health = gameState.player.maxHealth;
-        
+
         showDialog(`Level up! You are now level ${gameState.player.level}!`);
         setTimeout(() => {
             dialogBox.classList.add('hidden');
@@ -496,21 +510,21 @@ function addExperience(amount) {
 // Update quest log display
 function updateQuestLog() {
     questList.innerHTML = '';
-    
+
     if (gameState.quests.filter(q => !q.completed).length === 0) {
         questList.innerHTML = '<p>No active quests.</p>';
         return;
     }
-    
+
     gameState.quests.forEach(quest => {
         if (!quest.completed) {
             const questElement = document.createElement('div');
             questElement.className = 'quest-item';
-            
+
             // Count required items in inventory
             const potionCount = gameState.player.inventory.filter(item => item.type === 'potion').length;
             const progress = Math.min(potionCount, quest.requiredItems.potion);
-            
+
             questElement.innerHTML = `
                 <h3>${quest.title}</h3>
                 <p>${quest.description}</p>
@@ -526,36 +540,28 @@ function updateQuestLog() {
     });
 }
 
-// Toggle inventory panel
-function toggleInventory() {
-    inventoryPanel.classList.toggle('hidden');
-    if (!inventoryPanel.classList.contains('hidden')) {
-        updateInventory();
-        questPanel.classList.add('hidden'); // Close quest panel if open
-    }
-}
-
-// Toggle quest log panel
-function toggleQuestLog() {
-    questPanel.classList.toggle('hidden');
-    if (!questPanel.classList.contains('hidden')) {
-        updateQuestLog();
-        inventoryPanel.classList.add('hidden'); // Close inventory if open
-    }
-}
-
 // Update UI elements
 function updateUI() {
-    // Update health bar
-    const healthPercent = (gameState.player.health / gameState.player.maxHealth) * 100;
-    healthFill.style.width = `${healthPercent}%`;
-    
-    // Update experience bar
-    const expPercent = (gameState.player.experience / gameState.player.experienceToNextLevel) * 100;
-    expFill.style.width = `${expPercent}%`;
-    
-    // Update level display
-    levelDisplay.textContent = `Level: ${gameState.player.level}`;
+    updateHealthDisplay(gameState.player.health, gameState.player.maxHealth);
+    updateExpDisplay(gameState.player.experience, gameState.player.experienceToNextLevel);
+    updateLevelDisplay(gameState.player.level);
+}
+
+// Update health display
+function updateHealthDisplay(currentHealth, maxHealth) {
+    const percentage = (currentHealth / maxHealth) * 100;
+    document.getElementById('health-fill').style.width = `${percentage}%`;
+}
+
+// Update experience display
+function updateExpDisplay(currentExp, expToNextLevel) {
+    const percentage = (currentExp / expToNextLevel) * 100;
+    document.getElementById('exp-fill').style.width = `${percentage}%`;
+}
+
+// Update level display
+function updateLevelDisplay(level) {
+    document.getElementById('level').textContent = `Lvl ${level}`;
 }
 
 // Play background music
@@ -569,17 +575,17 @@ function playBackgroundMusic() {
 
 // Toggle sound on/off
 function toggleSound() {
-    gameState.soundEnabled = !gameState.soundEnabled;
-    
     const soundButton = document.getElementById('sound-button');
-    soundButton.textContent = gameState.soundEnabled ? 'Sound: On' : 'Sound: Off';
-    
-    if (gameState.soundEnabled) {
+    if (soundButton.textContent === 'Sound: On') {
+        soundButton.textContent = 'Sound: Off';
+        sounds.backgroundMusic.pause();
+        gameState.soundEnabled = false;
+    } else {
+        soundButton.textContent = 'Sound: On';
         sounds.backgroundMusic.play().catch(error => {
             console.log('Audio playback prevented by browser:', error);
         });
-    } else {
-        sounds.backgroundMusic.pause();
+        gameState.soundEnabled = true;
     }
 }
 

@@ -1,116 +1,186 @@
-// Set up event listeners
-function setupEventListeners() {
-    // Keyboard controls
-    window.addEventListener('keydown', (e) => {
-        gameState.keysPressed[e.key] = true;
+// Game canvas setup
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+
+// Set canvas size to fill window
+function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+}
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+// Player character
+const player = {
+    x: canvas.width / 2,
+    y: canvas.height / 2,
+    width: 64,
+    height: 64,
+    speed: 3,
+    frameX: 0,
+    frameY: 0,
+    frameCount: 4,  // Number of animation frames
+    frameTimer: 0,
+    frameInterval: 10, // How many game ticks between frame changes
+    moving: false,
+    direction: 'right'
+};
+
+// Controls
+const keys = {
+    ArrowUp: false,
+    ArrowDown: false,
+    ArrowLeft: false,
+    ArrowRight: false
+};
+
+// Load sprite sheet
+const playerSprite = new Image();
+playerSprite.src = 'player_spritesheet.png';
+
+// Event listeners for keyboard input
+window.addEventListener('keydown', function(e) {
+    if (keys.hasOwnProperty(e.key)) {
+        keys[e.key] = true;
+        player.moving = true;
+    }
+});
+
+window.addEventListener('keyup', function(e) {
+    if (keys.hasOwnProperty(e.key)) {
+        keys[e.key] = false;
         
-        // Dialog navigation
-        if (e.key === 'Enter' && gameState.activeDialog) {
-            nextDialogLine();
+        // Check if player has stopped moving
+        if (!keys.ArrowUp && !keys.ArrowDown && !keys.ArrowLeft && !keys.ArrowRight) {
+            player.moving = false;
+            player.frameX = 0; // Reset to standing pose
         }
-        
-        // Mute/unmute with 'M' key
-        if (e.key === 'm' || e.key === 'M') {
-            toggleSound();
+    }
+});
+
+// Touch controls for mobile
+let touchStartX, touchStartY;
+
+window.addEventListener('touchstart', function(e) {
+    touchStartX = e.touches[0].clientX;
+    touchStartY = e.touches[0].clientY;
+});
+
+window.addEventListener('touchmove', function(e) {
+    e.preventDefault();
+    player.moving = true;
+    
+    const touchX = e.touches[0].clientX;
+    const touchY = e.touches[0].clientY;
+    
+    // Reset all keys
+    keys.ArrowUp = false;
+    keys.ArrowDown = false;
+    keys.ArrowLeft = false;
+    keys.ArrowRight = false;
+    
+    // Determine direction based on touch movement
+    const diffX = touchX - touchStartX;
+    const diffY = touchY - touchStartY;
+    
+    if (Math.abs(diffX) > Math.abs(diffY)) {
+        // Horizontal movement
+        if (diffX > 0) {
+            keys.ArrowRight = true;
+            player.direction = 'right';
+        } else {
+            keys.ArrowLeft = true;
+            player.direction = 'left';
         }
-    });
+    } else {
+        // Vertical movement
+        if (diffY > 0) {
+            keys.ArrowDown = true;
+        } else {
+            keys.ArrowUp = true;
+        }
+    }
+});
+
+window.addEventListener('touchend', function(e) {
+    player.moving = false;
+    keys.ArrowUp = false;
+    keys.ArrowDown = false;
+    keys.ArrowLeft = false;
+    keys.ArrowRight = false;
+    player.frameX = 0; // Reset to standing pose
+});
+
+// Update player position and animation
+function updatePlayer() {
+    // Movement
+    if (keys.ArrowUp && player.y > 0) {
+        player.y -= player.speed;
+        player.moving = true;
+    }
+    if (keys.ArrowDown && player.y < canvas.height - player.height) {
+        player.y += player.speed;
+        player.moving = true;
+    }
+    if (keys.ArrowLeft && player.x > 0) {
+        player.x -= player.speed;
+        player.moving = true;
+        player.direction = 'left';
+    }
+    if (keys.ArrowRight && player.x < canvas.width - player.width) {
+        player.x += player.speed;
+        player.moving = true;
+        player.direction = 'right';
+    }
     
-    window.addEventListener('keyup', (e) => {
-        gameState.keysPressed[e.key] = false;
-    });
-    
-    // UI buttons
-    dialogNext.addEventListener('click', nextDialogLine);
-    
-    document.getElementById('inventory-button').addEventListener('click', toggleInventory);
-    document.getElementById('close-inventory').addEventListener('click', toggleInventory);
-    
-    document.getElementById('quest-log-button').addEventListener('click', toggleQuestLog);
-    document.getElementById('close-quests').addEventListener('click', toggleQuestLog);
-    
-    document.getElementById('sound-button').addEventListener('click', toggleSound);
+    // Animation
+    if (player.moving) {
+        player.frameTimer++;
+        if (player.frameTimer > player.frameInterval) {
+            player.frameTimer = 0;
+            player.frameX = (player.frameX + 1) % player.frameCount;
+        }
+    } else {
+        player.frameX = 0; // Standing pose
+    }
 }
 
-// Create NPC
-function createNPC(npc) {
-    const npcElement = document.createElement('div');
-    npcElement.id = npc.id;
-    npcElement.className = 'npc';
-    npcElement.style.width = '40px';
-    npcElement.style.height = '60px';
-    npcElement.style.backgroundImage = 'url("npc.png")';
-    npcElement.style.backgroundSize = 'contain';
-    npcElement.style.backgroundRepeat = 'no-repeat';
-    npcElement.style.left = `${npc.x}px`;
-    npcElement.style.top = `${npc.y}px`;
-    npcElement.style.zIndex = '4';
-    npcElement.dataset.npcId = npc.id;
-    gameWorld.appendChild(npcElement);
+// Draw the game
+function draw() {
+    // Clear canvas
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
     
-    // Add click event listener to NPC
-    npcElement.addEventListener('click', () => {
-        const npcData = gameState.npcs.find(n => n.id === npc.id);
-        startDialog(npcData);
-    });
+    // Draw player sprite
+    const frameWidth = playerSprite.width / player.frameCount;
+    
+    // Flip the sprite based on direction
+    ctx.save();
+    if (player.direction === 'left') {
+        ctx.translate(player.x + player.width, player.y);
+        ctx.scale(-1, 1);
+    } else {
+        ctx.translate(player.x, player.y);
+    }
+    
+    ctx.drawImage(
+        playerSprite,
+        player.frameX * frameWidth, 0,
+        frameWidth, playerSprite.height,
+        0, 0,
+        player.width, player.height
+    );
+    
+    ctx.restore();
 }
 
-// Create item
-function createItem(item) {
-    const itemElement = document.createElement('div');
-    itemElement.id = item.id;
-    itemElement.className = 'item';
-    itemElement.style.width = '30px';
-    itemElement.style.height = '30px';
-    itemElement.style.backgroundImage = 'url("potion.png")';
-    itemElement.style.backgroundSize = 'contain';
-    itemElement.style.backgroundRepeat = 'no-repeat';
-    itemElement.style.left = `${item.x}px`;
-    itemElement.style.top = `${item.y}px`;
-    itemElement.style.zIndex = '3';
-    itemElement.dataset.itemId = item.id;
-    gameWorld.appendChild(itemElement);
-    
-    // Add click event listener to item
-    itemElement.addEventListener('click', () => {
-        pickupItem(item.id);
-    });
+// Game loop
+function gameLoop() {
+    updatePlayer();
+    draw();
+    requestAnimationFrame(gameLoop);
 }
 
-// Initialize Game
-function initGame() {
-    // Set up welcome screen first
-    setupWelcomeScreen();
-    
-    // The rest of the initialization happens after the user clicks Start Game
-}
-
-// Set up welcome screen
-function setupWelcomeScreen() {
-    const startButton = document.getElementById('start-game');
-    startButton.addEventListener('click', startGame);
-}
-
-// Start the game after welcome screen
-function startGame() {
-    // Hide welcome screen
-    const welcomeScreen = document.getElementById('welcome-screen');
-    welcomeScreen.style.display = 'none';
-    
-    // Render tileset background
-    renderTileset();
-    
-    // Set up event listeners
-    setupEventListeners();
-    
-    // Start game loop
+// Start the game when the sprite sheet is loaded
+playerSprite.onload = function() {
     gameLoop();
-    
-    // Update UI
-    updateUI();
-    
-    // Set initial timestamp for item spawning
-    gameState.lastItemSpawn = Date.now();
-    
-    // Play background music
-    playBackgroundMusic();
-}
+};

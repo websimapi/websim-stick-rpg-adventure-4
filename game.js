@@ -9,12 +9,7 @@ const gameState = {
         experience: 0,
         experienceToNextLevel: 100,
         level: 1,
-        inventory: [],
-        animationFrame: 0,
-        animationTimer: 0,
-        isMoving: false,
-        idleAnimationFrame: 0,
-        idleAnimationTimer: 0
+        inventory: []
     },
     npcs: [
         { id: 'npc1', x: 200, y: 200, name: 'Village Elder', dialog: ['Welcome to Stick Village!', 'I have a quest for you.', 'Collect 3 red potions and bring them to me.'] },
@@ -137,12 +132,11 @@ function createPlayer() {
     const playerElement = document.createElement('div');
     playerElement.id = 'player';
     playerElement.className = 'character';
-    playerElement.style.width = '32px';
-    playerElement.style.height = '48px';
+    playerElement.style.width = '40px';
+    playerElement.style.height = '60px';
     playerElement.style.backgroundImage = 'url("player.png")';
-    playerElement.style.backgroundSize = '800% 100%';
+    playerElement.style.backgroundSize = 'contain';
     playerElement.style.backgroundRepeat = 'no-repeat';
-    playerElement.style.backgroundPosition = '0% 0%';
     playerElement.style.left = `${gameState.player.x}px`;
     playerElement.style.top = `${gameState.player.y}px`;
     playerElement.style.zIndex = '5';
@@ -243,26 +237,20 @@ function gameLoop() {
 // Update player position based on key presses
 function updatePlayerPosition() {
     const player = document.getElementById('player');
-    let wasMoving = gameState.player.isMoving;
-    gameState.player.isMoving = false;
     
     if (gameState.activeDialog) return; // Don't move during dialog
     
     if (gameState.keysPressed['ArrowUp'] || gameState.keysPressed['w']) {
         gameState.player.y -= gameState.player.speed;
-        gameState.player.isMoving = true;
     }
     if (gameState.keysPressed['ArrowDown'] || gameState.keysPressed['s']) {
         gameState.player.y += gameState.player.speed;
-        gameState.player.isMoving = true;
     }
     if (gameState.keysPressed['ArrowLeft'] || gameState.keysPressed['a']) {
         gameState.player.x -= gameState.player.speed;
-        gameState.player.isMoving = true;
     }
     if (gameState.keysPressed['ArrowRight'] || gameState.keysPressed['d']) {
         gameState.player.x += gameState.player.speed;
-        gameState.player.isMoving = true;
     }
     
     // Keep player within bounds
@@ -272,42 +260,6 @@ function updatePlayerPosition() {
     // Update player position
     player.style.left = `${gameState.player.x}px`;
     player.style.top = `${gameState.player.y}px`;
-    
-    // Handle animation
-    if (gameState.player.isMoving) {
-        gameState.player.animationTimer++;
-        if (gameState.player.animationTimer >= 8) { // Change frame every 8 game loops for walking
-            gameState.player.animationFrame = (gameState.player.animationFrame + 1) % 4;
-            gameState.player.animationTimer = 0;
-            updatePlayerAnimation('walking');
-        }
-    } else {
-        // Handle idle animation
-        gameState.player.idleAnimationTimer++;
-        if (gameState.player.idleAnimationTimer >= 20) { // Slower idle animation
-            gameState.player.idleAnimationFrame = (gameState.player.idleAnimationFrame + 1) % 4;
-            gameState.player.idleAnimationTimer = 0;
-            updatePlayerAnimation('idle');
-        }
-    }
-}
-
-// Update player animation frame
-function updatePlayerAnimation(animationType) {
-    const player = document.getElementById('player');
-    let frameIndex;
-    
-    if (animationType === 'walking') {
-        // Walking frames are frames 4-7 (indices 4, 5, 6, 7)
-        frameIndex = 4 + gameState.player.animationFrame;
-    } else {
-        // Idle frames are frames 0-3 (indices 0, 1, 2, 3)
-        frameIndex = gameState.player.idleAnimationFrame;
-    }
-    
-    // Calculate background position (each frame is 12.5% of the total width for 8 frames)
-    const xPosition = frameIndex * 12.5;
-    player.style.backgroundPosition = `${xPosition}% 0%`;
 }
 
 // Check for collisions with NPCs and items

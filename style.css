@@ -191,12 +191,7 @@ body {
 /* Animation classes */
 .character {
   position: absolute;
-  transition: none;
-  background-size: 800% 100%;
-  background-position: 0% 0%;
-  image-rendering: pixelated;
-  image-rendering: -moz-crisp-edges;
-  image-rendering: crisp-edges;
+  transition: transform 0.2s ease-out;
 }
 
 .npc {

@@ -191,7 +191,9 @@ body {
 /* Animation classes */
 .character {
   position: absolute;
-  transition: transform 0.2s ease-out;
+  transition: none;
+  background-size: 400% 100%;
+  background-position: 0% 0%;
 }
 
 .npc {

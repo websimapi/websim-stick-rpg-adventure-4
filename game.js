@@ -12,7 +12,9 @@ const gameState = {
         inventory: [],
         animationFrame: 0,
         animationTimer: 0,
-        isMoving: false
+        isMoving: false,
+        idleAnimationFrame: 0,
+        idleAnimationTimer: 0
     },
     npcs: [
         { id: 'npc1', x: 200, y: 200, name: 'Village Elder', dialog: ['Welcome to Stick Village!', 'I have a quest for you.', 'Collect 3 red potions and bring them to me.'] },
@@ -135,11 +137,12 @@ function createPlayer() {
     const playerElement = document.createElement('div');
     playerElement.id = 'player';
     playerElement.className = 'character';
-    playerElement.style.width = '40px';
-    playerElement.style.height = '60px';
+    playerElement.style.width = '32px';
+    playerElement.style.height = '48px';
     playerElement.style.backgroundImage = 'url("player.png")';
-    playerElement.style.backgroundSize = 'contain';
+    playerElement.style.backgroundSize = '800% 100%';
     playerElement.style.backgroundRepeat = 'no-repeat';
+    playerElement.style.backgroundPosition = '0% 0%';
     playerElement.style.left = `${gameState.player.x}px`;
     playerElement.style.top = `${gameState.player.y}px`;
     playerElement.style.zIndex = '5';
@@ -273,23 +276,37 @@ function updatePlayerPosition() {
     // Handle animation
     if (gameState.player.isMoving) {
         gameState.player.animationTimer++;
-        if (gameState.player.animationTimer >= 10) { // Change frame every 10 game loops
+        if (gameState.player.animationTimer >= 8) { // Change frame every 8 game loops for walking
             gameState.player.animationFrame = (gameState.player.animationFrame + 1) % 4;
             gameState.player.animationTimer = 0;
-            updatePlayerAnimation();
+            updatePlayerAnimation('walking');
         }
-    } else if (wasMoving) {
-        // Stop animation when not moving
-        gameState.player.animationFrame = 0;
-        updatePlayerAnimation();
+    } else {
+        // Handle idle animation
+        gameState.player.idleAnimationTimer++;
+        if (gameState.player.idleAnimationTimer >= 20) { // Slower idle animation
+            gameState.player.idleAnimationFrame = (gameState.player.idleAnimationFrame + 1) % 4;
+            gameState.player.idleAnimationTimer = 0;
+            updatePlayerAnimation('idle');
+        }
     }
 }
 
 // Update player animation frame
-function updatePlayerAnimation() {
+function updatePlayerAnimation(animationType) {
     const player = document.getElementById('player');
-    const frameWidth = 25; // 100% / 4 frames = 25%
-    const xPosition = gameState.player.animationFrame * frameWidth;
+    let frameIndex;
+    
+    if (animationType === 'walking') {
+        // Walking frames are frames 4-7 (indices 4, 5, 6, 7)
+        frameIndex = 4 + gameState.player.animationFrame;
+    } else {
+        // Idle frames are frames 0-3 (indices 0, 1, 2, 3)
+        frameIndex = gameState.player.idleAnimationFrame;
+    }
+    
+    // Calculate background position (each frame is 12.5% of the total width for 8 frames)
+    const xPosition = frameIndex * 12.5;
     player.style.backgroundPosition = `${xPosition}% 0%`;
 }
 

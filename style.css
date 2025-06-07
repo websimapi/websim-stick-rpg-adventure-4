@@ -192,8 +192,11 @@ body {
 .character {
   position: absolute;
   transition: none;
-  background-size: 400% 100%;
+  background-size: 800% 100%;
   background-position: 0% 0%;
+  image-rendering: pixelated;
+  image-rendering: -moz-crisp-edges;
+  image-rendering: crisp-edges;
 }
 
 .npc {
